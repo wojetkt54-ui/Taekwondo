@@ -1,0 +1,548 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Przewodnik Taekwondo - Interaktywna Karta Techniczna</title>
+  <style>
+    * { box-sizing: border-box; }
+    :root {
+      --bg: #020617;
+      --panel: rgba(255, 255, 255, .08);
+      --panel-strong: rgba(15, 23, 42, .92);
+      --line: rgba(148, 163, 184, .18);
+      --muted: #94a3b8;
+      --text: #f8fafc;
+      --gold: #d4af37;
+    }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      min-height: 100dvh;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+      color: var(--text);
+      background: linear-gradient(135deg, #020617 0%, #111827 50%, #18181b 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0;
+      overflow: hidden;
+    }
+    button { font: inherit; }
+    .phone {
+      width: min(440px, 100vw);
+      height: 100vh;
+      height: 100dvh;
+      background: #020617;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      border: 0;
+      box-shadow: 0 25px 60px rgba(0,0,0,.55);
+    }
+    .status {
+      height: 32px;
+      padding: 8px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      color: #cbd5e1;
+      font-size: 12px;
+      font-weight: 700;
+      background: #020617;
+      flex: 0 0 auto;
+    }
+    .status-icons { display: flex; gap: 8px; align-items: center; color: #94a3b8; }
+    .battery { width: 18px; height: 10px; border: 1px solid #64748b; border-radius: 2px; position: relative; padding: 1px; }
+    .battery:before { content: ""; display: block; width: 55%; height: 100%; background: #10b981; border-radius: 1px; }
+    .battery:after { content: ""; position: absolute; right: -3px; top: 3px; width: 2px; height: 4px; background: #64748b; border-radius: 0 2px 2px 0; }
+    .view { flex: 1; min-height: 0; display: flex; flex-direction: column; overflow: hidden; background: #020617; overscroll-behavior: contain; }
+    .appbar {
+      padding: 20px 24px;
+      border-bottom: 1px solid rgba(15, 23, 42, .95);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex: 0 0 auto;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .flag-shell {
+      width: 44px;
+      height: 36px;
+      border-radius: 12px;
+      background: #0f172a;
+      border: 1px solid #334155;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 10px 20px rgba(0,0,0,.25);
+      flex: 0 0 auto;
+    }
+    .flag { width: 36px; height: 24px; border-radius: 4px; border: 1px solid #cbd5e1; background: #fff; display: block; }
+    .brand h1 { margin: 0; font-size: 16px; line-height: 1; font-weight: 600; letter-spacing: .04em; }
+    .brand p { margin: 4px 0 0; color: #94a3b8; font-size: 10px; line-height: 1; font-weight: 500; letter-spacing: .14em; }
+    .icon-button {
+      width: 34px;
+      height: 34px;
+      border: 0;
+      border-radius: 10px;
+      color: #cbd5e1;
+      background: transparent;
+      cursor: pointer;
+      position: relative;
+    }
+    .icon-button:hover { background: #0f172a; color: white; }
+    .dot { position: absolute; right: 8px; top: 8px; width: 8px; height: 8px; border-radius: 50%; background: #f43f5e; }
+    .banner { padding: 20px 24px 0; flex: 0 0 auto; }
+    .hero-card {
+      background: linear-gradient(90deg, rgba(15,23,42,.92), rgba(15,23,42,.78), rgba(2,6,23,.95));
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 20px;
+      position: relative;
+      overflow: hidden;
+    }
+    .hero-card:after { content: ""; position: absolute; right: -36px; top: -36px; width: 120px; height: 120px; border-radius: 50%; background: rgba(212, 175, 55, .12); filter: blur(24px); }
+    .hero-card h2 { margin: 0; font-size: 18px; line-height: 1.18; font-weight: 600; position: relative; z-index: 1; }
+    .hero-card p { margin: 8px 0 0; max-width: 92%; color: #94a3b8; font-size: 12px; line-height: 1.55; position: relative; z-index: 1; }
+    .offline { display: flex; align-items: center; gap: 8px; margin-top: 12px; color: #34d399; font-size: 10px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; }
+    .pulse { width: 8px; height: 8px; border-radius: 50%; background: #10b981; box-shadow: 0 0 0 0 rgba(16,185,129,.45); animation: pulse 2s infinite; }
+    @keyframes pulse { 70% { box-shadow: 0 0 0 8px rgba(16,185,129,0); } 100% { box-shadow: 0 0 0 0 rgba(16,185,129,0); } }
+    .section-title { padding: 20px 24px 8px; color: #94a3b8; font-size: 12px; font-weight: 600; letter-spacing: .16em; text-transform: uppercase; flex: 0 0 auto; }
+    .belt-list {
+      padding: 0 24px calc(24px + env(safe-area-inset-bottom));
+      overflow: auto;
+      display: grid;
+      gap: 14px;
+      flex: 1;
+      min-height: 0;
+      overscroll-behavior: contain;
+      -webkit-overflow-scrolling: touch;
+    }
+    .belt-card {
+      min-height: 78px;
+      border: 0;
+      border-radius: 18px;
+      padding: 16px 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      text-align: left;
+      color: white;
+      cursor: pointer;
+      position: relative;
+      overflow: hidden;
+      box-shadow: 0 10px 26px rgba(0,0,0,.18);
+    }
+    .belt-card:before { content: ""; position: absolute; inset: 0; transform: translateX(-110%); background: linear-gradient(90deg, transparent, rgba(255,255,255,.18), transparent); transition: transform .7s ease; }
+    .belt-card:hover:before { transform: translateX(110%); }
+    .belt-left { display: flex; align-items: center; gap: 14px; position: relative; z-index: 1; min-width: 0; }
+    .belt-left > span { display: grid; gap: 8px; }
+    .award { width: 44px; height: 44px; border-radius: 14px; display: grid; place-items: center; background: rgba(0,0,0,.18); font-size: 20px; flex: 0 0 auto; }
+    .belt-card.white .award { background: #e2e8f0; }
+    .rank { display: inline-block; padding: 3px 8px; border-radius: 6px; background: rgba(0,0,0,.18); font-size: 10px; font-weight: 600; letter-spacing: .08em; width: fit-content; }
+    .belt-card.white .rank { background: #e2e8f0; color: #1f2937; }
+    .belt-name { margin: 0; font-size: 16px; font-weight: 500; line-height: 1.2; }
+    .korean { margin: 0; font-size: 10px; font-weight: 500; opacity: .72; }
+    .belt-right { display: flex; align-items: center; gap: 10px; position: relative; z-index: 1; }
+    .count { padding: 4px 9px; border-radius: 999px; background: rgba(0,0,0,.22); font-size: 10px; font-weight: 500; white-space: nowrap; }
+    .chev { width: 26px; height: 26px; border-radius: 8px; display: grid; place-items: center; background: rgba(0,0,0,.18); font-size: 18px; }
+    .white { background: linear-gradient(90deg, #fff, #f1f5f9); color: #111827; border: 1px solid #cbd5e1; }
+    .yellow { background: linear-gradient(90deg, #fde047, #f59e0b); color: #1f2937; }
+    .green { background: linear-gradient(90deg, #10b981, #16a34a); }
+    .blue { background: linear-gradient(90deg, #0ea5e9, #1d4ed8); }
+    .red { background: linear-gradient(90deg, #dc2626, #be123c); }
+    .black { background: linear-gradient(90deg, #0a0a0a, #171717, #030712); border: 1px solid rgba(212,175,55,.45); color: #fef3c7; }
+    .black .award, .black .rank, .black .count, .black .chev { color: var(--gold); border: 1px solid rgba(212,175,55,.25); background: rgba(23,23,23,.9); }
+    .detail-head {
+      padding: 16px 24px;
+      border-bottom: 1px solid rgba(15,23,42,.95);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex: 0 0 auto;
+    }
+    .back {
+      border: 0;
+      background: transparent;
+      color: #94a3b8;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 800;
+      padding: 8px 10px 8px 0;
+    }
+    .back:hover { color: white; }
+    .detail-title { text-align: right; }
+    .detail-title h2 { margin: 5px 0 0; font-size: 18px; line-height: 1.05; font-weight: 600; }
+    .badge { display: inline-block; padding: 3px 8px; border-radius: 7px; font-size: 10px; font-weight: 600; background: #1e293b; color: #cbd5e1; border: 1px solid #334155; }
+    .belt-stripe { height: 6px; flex: 0 0 auto; }
+    .detail-scroll {
+      overflow: auto;
+      padding: 20px 24px calc(24px + env(safe-area-inset-bottom));
+      flex: 1;
+      min-height: 0;
+      overscroll-behavior: contain;
+      -webkit-overflow-scrolling: touch;
+    }
+    .meaning { background: var(--panel); border: 1px solid var(--line); border-radius: 18px; padding: 18px; margin-bottom: 20px; }
+    .meaning h3 { margin: 0 0 8px; color: #94a3b8; font-size: 12px; text-transform: uppercase; letter-spacing: .1em; }
+    .meaning p { margin: 0; color: #cbd5e1; font-size: 14px; line-height: 1.5; }
+    .tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; padding: 5px; background: rgba(15,23,42,.86); border: 1px solid var(--line); border-radius: 14px; margin-bottom: 18px; }
+    .tab { border: 0; border-radius: 10px; padding: 12px 8px; cursor: pointer; background: transparent; color: #94a3b8; font-weight: 500; font-size: 12px; display: grid; gap: 4px; }
+    .tab span { font-size: 9px; font-weight: 400; color: #64748b; }
+    .tab.active { color: white; background: #2563eb; box-shadow: 0 8px 18px rgba(37,99,235,.24); }
+    .tab.active span { color: rgba(255,255,255,.72); }
+    .req-head { display: flex; justify-content: space-between; align-items: center; padding: 0 0 10px; color: #94a3b8; }
+    .req-head h4 { margin: 0; font-size: 13px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; }
+    .req-head span { font-size: 12px; }
+    .tech-list { display: grid; gap: 14px; }
+    .tech-card {
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      background: var(--panel);
+      padding: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      cursor: pointer;
+      color: white;
+      text-align: left;
+      width: 100%;
+    }
+    .tech-card:hover { background: rgba(15,23,42,.75); border-color: rgba(148,163,184,.34); }
+    .tech-main { display: flex; align-items: center; gap: 12px; min-width: 0; }
+    .thumb { width: 52px; height: 52px; border-radius: 10px; background: white; border: 1px solid rgba(148,163,184,.34); overflow: hidden; flex: 0 0 auto; }
+    .thumb img { width: 100%; height: 100%; object-fit: contain; display: block; background: white; }
+    .tech-name { margin: 0 0 4px; font-size: 14px; line-height: 1.2; font-weight: 500; }
+    .tech-sub { margin: 0; color: #94a3b8; font-size: 12px; line-height: 1.25; }
+    .cat { flex: 0 0 auto; display: flex; align-items: center; gap: 8px; }
+    .cat-label { padding: 3px 8px; border-radius: 999px; background: #1e293b; border: 1px solid #334155; color: #94a3b8; font-size: 10px; font-weight: 500; white-space: nowrap; }
+    .empty { text-align: center; padding: 34px 16px; background: var(--panel); border: 1px dashed var(--line); border-radius: 18px; color: #94a3b8; }
+    .homebar {
+      height: calc(26px + env(safe-area-inset-bottom));
+      background: #020617;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      flex: 0 0 auto;
+      padding-bottom: env(safe-area-inset-bottom);
+    }
+    .homebar span { width: 128px; height: 6px; border-radius: 999px; background: #334155; }
+    .modal { position: absolute; inset: 0; z-index: 30; display: none; align-items: flex-end; justify-content: center; background: rgba(0,0,0,.62); backdrop-filter: blur(6px); }
+    .modal.open { display: flex; }
+    .modal-panel { width: 100%; max-height: 92%; display: flex; flex-direction: column; background: #0f172a; border-top: 1px solid #1e293b; border-radius: 30px 30px 0 0; box-shadow: 0 -18px 36px rgba(0,0,0,.4); overflow: hidden; animation: slideUp .22s ease-out; }
+    @keyframes slideUp { from { transform: translateY(30px); opacity: .2; } to { transform: translateY(0); opacity: 1; } }
+    .grabber { width: 48px; height: 4px; background: #475569; border-radius: 999px; margin: 12px auto; flex: 0 0 auto; }
+    .modal-head { padding: 0 24px 12px; display: flex; justify-content: space-between; gap: 12px; align-items: flex-start; flex: 0 0 auto; }
+    .modal-head h3 { margin: 8px 0 4px; font-size: 24px; line-height: 1.1; }
+    .modal-head p { margin: 0; color: #94a3b8; font-size: 14px; font-style: italic; }
+    .close { width: 36px; height: 36px; border: 0; border-radius: 50%; color: #cbd5e1; background: #1e293b; cursor: pointer; font-size: 20px; }
+    .modal-body {
+      padding: 0 24px calc(20px + env(safe-area-inset-bottom));
+      overflow: auto;
+      display: grid;
+      gap: 18px;
+      overscroll-behavior: contain;
+      -webkit-overflow-scrolling: touch;
+    }
+    .big-image {
+      height: 260px;
+      border-radius: 18px;
+      overflow: hidden;
+      background: white;
+      border: 1px solid #334155;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 10px;
+    }
+    .big-image img {
+      max-width: 100%;
+      max-height: 100%;
+      width: auto;
+      height: auto;
+      object-fit: contain;
+      background: white;
+      display: block;
+    }
+    .info-box { display: grid; gap: 12px; }
+    .info-box h4 { margin: 0; font-size: 13px; text-transform: uppercase; letter-spacing: .12em; }
+    .info-box ol, .info-box ul { margin: 0; padding: 0; display: grid; gap: 10px; list-style: none; }
+    .info-box li { color: #cbd5e1; font-size: 14px; line-height: 1.45; display: flex; gap: 10px; }
+    .num, .bullet { width: 22px; height: 22px; border-radius: 50%; background: #1e293b; border: 1px solid #475569; color: #facc15; display: grid; place-items: center; font-size: 12px; font-weight: 500; flex: 0 0 auto; margin-top: -1px; }
+    .bullet { color: #fb7185; }
+    @media (min-width: 640px) {
+      body {
+        padding: 32px 0;
+        overflow-y: auto;
+        align-items: flex-start;
+      }
+      .phone {
+        height: 880px;
+        border: 8px solid #1e293b;
+        border-radius: 50px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="phone">
+    <div class="status"><span id="clock">--:--</span><span class="status-icons">● ◐ <span class="battery"></span></span></div>
+    <section id="app" class="view"></section>
+    <div class="homebar"><span></span></div>
+    <section id="modal" class="modal" aria-hidden="true"></section>
+  </main>
+
+  <script>
+    const belts = [
+      {
+        id: 'white', name: 'Biały Pas', koreanName: 'Hayan Ti', rank: '10-9 KUP', theme: 'white',
+        meaning: 'Biały pas oznacza początek drogi i budowanie podstaw technicznych.',
+        poomsae: [],
+        kyorugi: [
+          t('Ap chagi', 'kick', 'Kopnięcie frontalne', 'ap_chagi.jpg'),
+          t('Ap seogi', 'stance', 'Krótka pozycja chodzenia', 'Ap_Seogi (2).jpg'),
+          t('Juchum seogi', 'stance', 'Pozycja jeźdźca', 'jechum_seogi.jpg'),
+          t('Momtong makki', 'block', 'Blok na tułów', 'momtong_makki (2).jpg'),
+          t('Momtong jirugi', 'punch', 'Cios na tułów', 'Momtong_jurugi.jpg')
+        ]
+      },
+      {
+        id: 'yellow', name: 'Żółty Pas', koreanName: 'Noran Ti', rank: '8 KUP', theme: 'yellow',
+        meaning: 'Żółty pas symbolizuje pierwszy techniczny fundament ucznia.',
+        poomsae: [t('Taeguk Il Jang', 'poomsae', 'Pierwszy układ formalny', 'Taegeuk_Il_jang_1.jpg')],
+        kyorugi: [
+          t('Dollyo chagi', 'kick', 'Kopnięcie okrężne', 'dollyo_chagi.jpg'),
+          t('Arae makki', 'block', 'Blok dolny', 'arae_makki.jpg'),
+          t('Eolgul makki', 'block', 'Blok górny', 'eolgul_makki.jpg'),
+          t('Ap kubi', 'stance', 'Długa pozycja wykroczna', 'ap_kubi.jpg'),
+          t('Narani seogi', 'stance', 'Pozycja równoległa', 'narani_seogi.jpg')
+        ]
+      },
+      {
+        id: 'green', name: 'Zielony Pas', koreanName: 'Chorok Ti', rank: '6 KUP', theme: 'green',
+        meaning: 'Zielony pas oznacza wzrost umiejętności i pewniejsze łączenie technik.',
+        poomsae: [t('Taeguk Yi Jang', 'poomsae', 'Drugi układ formalny', 'taegeuk_yi_jang_2.png')],
+        kyorugi: [
+          t('Yop chagi', 'kick', 'Kopnięcie boczne', 'yop_chagi_1.jpg'),
+          t('Ap dollyo chagi', 'kick', 'Przednie kopnięcie okrężne', 'ap_dollyo_chagi.jpg'),
+          t('Dwit chagi', 'kick', 'Kopnięcie w tył', 'dwit_chagi.jpg'),
+          t('Momtong bakkat makki', 'block', 'Blok na zewnątrz', 'momtong_bakkat_makki.jpg'),
+          t('Bandae jirugi', 'punch', 'Cios przeciwną ręką', 'bandae_jurugi.jpeg'),
+          t('Beom seogi', 'stance', 'Pozycja tygrysa', 'beom_seogi.jpg')
+        ]
+      },
+      {
+        id: 'blue', name: 'Niebieski Pas', koreanName: 'Paran Ti', rank: '4 KUP', theme: 'blue',
+        meaning: 'Niebieski pas oznacza większą dynamikę, kontrolę i zakres technik.',
+        poomsae: [
+          t('Taeguk Sam Jang', 'poomsae', 'Trzeci układ formalny', 'taegeuk_sam_jang_3.jpg'),
+          t('Taeguk Sa Jang', 'poomsae', 'Czwarty układ formalny', 'taegeuk_sa_jang_4.jpg')
+        ],
+        kyorugi: [
+          t('Naeryo chagi', 'kick', 'Kopnięcie opadające', 'naeryeo_chagi.jpeg'),
+          t('Bandae dollyo chagi', 'kick', 'Odwrotne kopnięcie okrężne', 'bandae_dollyo_chagi.jpg'),
+          t('Dolgae chagi', 'kick', 'Kopnięcie obrotowe', 'dolgae_chagi.jpg'),
+          t('Twimyo ap chagi', 'kick', 'Wyskakujące kopnięcie frontalne', 'twimyo_ap_chagi.jpeg'),
+          t('Dwit kubi', 'stance', 'Pozycja tylna', 'dwit_kubi.jpeg'),
+          t('Sonnal makki', 'block', 'Blok kantem dłoni', 'sonnal_makki.jpg')
+        ]
+      },
+      {
+        id: 'red', name: 'Czerwony Pas', koreanName: 'Ppalgan Ti', rank: '2 KUP', theme: 'red',
+        meaning: 'Czerwony pas przypomina o sile technik i odpowiedzialnej kontroli w walce.',
+        poomsae: [
+          t('Taeguk O Jang', 'poomsae', 'Piąty układ formalny', 'taegeuk_oh_jang_5.jpg'),
+          t('Taeguk Yuk Jang', 'poomsae', 'Szósty układ formalny', 'taegeuk_yook_jang_6.jpg')
+        ],
+        kyorugi: [
+          t('Dwi huryeo chagi', 'kick', 'Obrotowe kopnięcie hakowe', 'dwi_huryeo_chagi.jpg'),
+          t('Twimyo dollyo chagi', 'kick', 'Wyskakujące kopnięcie okrężne', 'twimyo_dollyo_chagi.jpg'),
+          t('Twimyo yop chagi', 'kick', 'Wyskakujące kopnięcie boczne', 'Twimyo_yop_chagi.jpg'),
+          t('Twio dwit chagi', 'kick', 'Wyskakujące kopnięcie w tył', 'twio_dwit_chagi.jpeg'),
+          t('Ap jirugi', 'punch', 'Cios prosty', 'ap_jurugi.jpg'),
+          t('Eolgul jirugi', 'punch', 'Cios na głowę', 'eolgul_jirugi.jpeg'),
+          t('Hansonnal makki', 'block', 'Blok jedną dłonią mieczową', 'hansonnal_makki.jpg'),
+          t('kombinacje sparringowe', 'combo', 'Kombinacje walki', 'sparring_pełnokontaktowy.webp')
+        ]
+      },
+      {
+        id: 'black', name: 'Czarny Pas (1 DAN)', koreanName: 'Geomeun Ti', rank: '1 DAN', theme: 'black',
+        meaning: 'Czarny pas łączy opanowanie podstaw z gotowością do dalszego treningu.',
+        poomsae: [
+          t('Taeguk 1-8', 'poomsae', 'Układy Taeguk od pierwszego do ósmego', 'Taegeuk_Il_jang_1.jpg'),
+          t('Koryo', 'poomsae', 'Układ mistrzowski Koryo', 'Ko_ryo.jpg')
+        ],
+        kyorugi: [
+          t('Twimyo bandae dollyo chagi', 'kick', 'Wyskakujące odwrotne kopnięcie okrężne', 'twimyo_bandae_dollyo_chagi.jpeg'),
+          t('Twimyo dwi huryeo chagi', 'kick', 'Wyskakujące obrotowe kopnięcie hakowe', 'Twimyo_dwi_huryeo_chagi.jpg'),
+          t('Twimyo naeryo chagi', 'kick', 'Wyskakujące kopnięcie opadające', 'twimyo_naeryo_chagi.jpeg'),
+          t('Momtong jirugi', 'punch', 'Cios na tułów', 'Momtong_jurugi.jpg'),
+          t('sparring pełnokontaktowy (kyorugi)', 'sparring', 'Walka pełnokontaktowa', 'sparring_pełnokontaktowy.webp')
+        ]
+      }
+    ];
+
+    const app = document.getElementById('app');
+    const modal = document.getElementById('modal');
+    let activeBelt = null;
+    let activeTab = 'poomsae';
+
+    function t(name, type, polishName, file) {
+      const meta = {
+        poomsae: ['Poomsae', 'Układ formalny WT Taekwondo'],
+        stance: ['Postawa', 'Postawa bazowa'],
+        block: ['Blok', 'Technika obronna'],
+        punch: ['Cios', 'Technika ręczna'],
+        kick: ['Kopnięcie', 'Technika nożna'],
+        combo: ['Kombinacja', 'Praca sparringowa'],
+        sparring: ['Sparring', 'Walka sportowa']
+      }[type];
+      return {
+        id: name.toLowerCase().replace(/[^a-z0-9ąćęłńóśźż]+/gi, '-'),
+        name, type, polishName, category: meta[0], imageUrl: encodeURI('taekwondo/' + file),
+        description: 'Wymaganie WT Taekwondo na ten stopień: ' + name + '.',
+        instructions: [
+          'Przyjmij stabilną pozycję startową i ustaw gardę.',
+          'Wykonaj technikę płynnie, z kontrolą bioder, dystansu i równowagi.',
+          'Wróć do pozycji gotowości bez opuszczania gardy.'
+        ],
+        mistakes: [
+          'Utrata równowagi lub zbyt płytka pozycja.',
+          'Wykonywanie ruchu zbyt szybko kosztem dokładności.',
+          'Brak kontroli powrotu po technice.'
+        ]
+      };
+    }
+
+    function flagSvg() {
+      return `<svg viewBox="0 0 260 167" class="flag" aria-label="Flaga Korei Południowej" role="img">
+        <rect width="260" height="167" fill="#fff"></rect>
+        <g stroke="#050505" stroke-width="8" stroke-linecap="square">
+          <g transform="translate(61 41) rotate(32)"><path d="M-24 -12H24M-24 0H24M-24 12H24"></path></g>
+          <g transform="translate(199 41) rotate(-32)"><path d="M-24 -12H24M-24 12H24M-24 0H-6M6 0H24"></path></g>
+          <g transform="translate(61 126) rotate(-32)"><path d="M-24 -12H-6M6 -12H24M-24 0H24M-24 12H-6M6 12H24"></path></g>
+          <g transform="translate(199 126) rotate(32)"><path d="M-24 -12H-6M6 -12H24M-24 0H-6M6 0H24M-24 12H24"></path></g>
+        </g>
+        <g transform="translate(130 84)">
+          <circle r="42" fill="#cd2e3a"></circle>
+          <path d="M-42 0a42 42 0 0 0 84 0a21 21 0 0 0-42 0a21 21 0 0 1-42 0Z" fill="#0047a0"></path>
+        </g>
+      </svg>`;
+    }
+
+    function renderDashboard() {
+      activeBelt = null;
+      app.innerHTML = `
+        <div class="appbar">
+          <div class="brand">
+            <div class="flag-shell">${flagSvg()}</div>
+            <div><h1>TAEKWONDO</h1><p>KARTA TECHNICZNA</p></div>
+          </div>
+          <button class="icon-button" type="button" aria-label="Powiadomienia">♪<span class="dot"></span></button>
+        </div>
+        <div class="banner">
+          <div class="hero-card">
+            <h2>Twój Interaktywny Asystent Treningowy</h2>
+            <p>Wybierz swój pas i opanuj pełną listę wymagań technicznych z podziałem na Pokazy i Sparing.</p>
+            <div class="offline"><span class="pulse"></span><span>Baza danych Offline (43 techniki)</span></div>
+          </div>
+        </div>
+        <div class="section-title">Stopnie szkoleniowe (Pasy)</div>
+        <div class="belt-list">
+          ${belts.map((belt, index) => `
+            <button class="belt-card ${belt.theme}" type="button" data-belt="${index}">
+              <span class="belt-left">
+                <span class="award">🏅</span>
+                <span><span class="rank">${belt.rank}</span><strong class="belt-name">${belt.name}</strong></span>
+              </span>
+              <span class="belt-right"><span class="count">${belt.poomsae.length + belt.kyorugi.length} techniki</span><span class="chev">›</span></span>
+            </button>
+          `).join('')}
+        </div>`;
+      document.querySelectorAll('[data-belt]').forEach(btn => btn.addEventListener('click', () => renderDetail(belts[Number(btn.dataset.belt)])));
+    }
+
+    function renderDetail(belt) {
+      activeBelt = belt;
+      activeTab = activeTab || 'poomsae';
+      const stripe = {white:'#e2e8f0', yellow:'#facc15', green:'#10b981', blue:'#0ea5e9', red:'#e11d48', black:'#d4af37'}[belt.theme];
+      app.innerHTML = `
+        <div class="detail-head">
+          <button class="back" type="button" id="back">‹ Wróć</button>
+          <div class="detail-title"><span class="badge">${belt.rank}</span><h2>${belt.name}</h2></div>
+        </div>
+        <div class="belt-stripe" style="background:${stripe}"></div>
+        <div class="detail-scroll">
+          <div class="meaning"><h3>Znaczenie koloru</h3><p>${belt.meaning}</p></div>
+          <div class="tabs">
+            <button class="tab ${activeTab === 'poomsae' ? 'active' : ''}" type="button" data-tab="poomsae">📖 Poomsae / Pokazy<span>Tradycja, formy, technika</span></button>
+            <button class="tab ${activeTab === 'kyorugi' ? 'active' : ''}" type="button" data-tab="kyorugi">🛡 Kyorugi / Sparing<span>Walka, kombinacje, stepy</span></button>
+          </div>
+          <div id="techArea"></div>
+        </div>`;
+      document.getElementById('back').addEventListener('click', renderDashboard);
+      document.querySelectorAll('[data-tab]').forEach(tab => tab.addEventListener('click', () => { activeTab = tab.dataset.tab; renderDetail(activeBelt); }));
+      renderTechArea();
+    }
+
+    function renderTechArea() {
+      const items = activeTab === 'poomsae' ? activeBelt.poomsae : activeBelt.kyorugi;
+      document.getElementById('techArea').innerHTML = `
+        <div class="req-head"><h4>Wymagania techniczne</h4><span>(${items.length})</span></div>
+        <div class="tech-list">
+          ${items.length ? items.map((tech, index) => `
+            <button class="tech-card" type="button" data-tech="${index}">
+              <span class="tech-main">
+                <span class="thumb"><img src="${tech.imageUrl}" alt="${tech.name}" loading="lazy"></span>
+                <span><strong class="tech-name">${tech.name}</strong></span>
+              </span>
+              <span class="cat"><span class="cat-label">${tech.category}</span><span>›</span></span>
+            </button>
+          `).join('') : '<div class="empty">Brak przypisanych technik w tej kategorii.</div>'}
+        </div>`;
+      document.querySelectorAll('[data-tech]').forEach(btn => btn.addEventListener('click', () => openModal(items[Number(btn.dataset.tech)])));
+    }
+
+    function openModal(tech) {
+      modal.classList.add('open');
+      modal.setAttribute('aria-hidden', 'false');
+      modal.innerHTML = `
+        <div class="modal-panel">
+          <div class="grabber"></div>
+          <div class="modal-head">
+            <div><span class="badge">${tech.category}</span><h3>${tech.name}</h3><p>${tech.polishName}</p></div>
+            <button class="close" type="button" aria-label="Zamknij">×</button>
+          </div>
+          <div class="modal-body">
+            <div class="big-image"><img src="${tech.imageUrl}" alt="${tech.name}"></div>
+            <div class="info-box"><h4>Jak wykonać:</h4><ol>${tech.instructions.map((step, i) => `<li><span class="num">${i + 1}</span><span>${step}</span></li>`).join('')}</ol></div>
+            <div class="info-box"><h4>Najczęstsze błędy:</h4><ul>${tech.mistakes.map(step => `<li><span class="bullet">•</span><span>${step}</span></li>`).join('')}</ul></div>
+          </div>
+        </div>`;
+      modal.querySelector('.close').addEventListener('click', closeModal);
+      modal.addEventListener('click', e => { if (e.target === modal) closeModal(); }, { once: true });
+    }
+
+    function closeModal() {
+      modal.classList.remove('open');
+      modal.setAttribute('aria-hidden', 'true');
+      modal.innerHTML = '';
+    }
+
+    function updateClock() {
+      const now = new Date();
+      document.getElementById('clock').textContent = String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0');
+    }
+    updateClock();
+    setInterval(updateClock, 1000);
+    renderDashboard();
+  </script>
+</body>
+</html>
